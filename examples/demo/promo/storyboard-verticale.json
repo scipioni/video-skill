@@ -1,0 +1,274 @@
+{
+  "title": "Taccuino — taglio verticale",
+  "site": "../site",
+  "brand": {
+    "name": "Taccuino",
+    "domain": "taccuino.example.it",
+    "url": "taccuino.example.it",
+    "accent": "#e8508a",
+    "accent2": "#b4235a",
+    "accent3": "#8b5cf6",
+    "logo": "logo.svg"
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 20
+  },
+  "capture": {
+    "viewport": [
+      1600,
+      900
+    ],
+    "scale": 1
+  },
+  "look": {
+    "leak": true
+  },
+  "voice": {
+    "provider": "http",
+    "url": "http://127.0.0.1:8765",
+    "model": "test",
+    "voice": "a",
+    "max_tempo": 1.15
+  },
+  "shots": [
+    {
+      "id": "aggiungi",
+      "path": "/",
+      "setup": [
+        {
+          "wait": 500
+        }
+      ],
+      "actions": [
+        {
+          "wait": 500
+        },
+        {
+          "type": "Chiamare il commercialista",
+          "into": {
+            "placeholder": "Che cosa devi fare?"
+          },
+          "cps": 18,
+          "name": "ask"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Aggiungi"
+          },
+          "name": "add"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "mark": "lista",
+          "box": "ul"
+        },
+        {
+          "hover": {
+            "css": ".stat",
+            "nth": 1
+          },
+          "name": "stat"
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "tail": 0.5
+    },
+    {
+      "id": "numeri",
+      "mode": "frames",
+      "duration": 4,
+      "path": "/",
+      "viewport": [
+        1600,
+        900
+      ],
+      "actions": [
+        {
+          "t": 1.2,
+          "click": {
+            "role": "button",
+            "name": "Aggiungi"
+          },
+          "name": "vuoto"
+        },
+        {
+          "t": 1.6,
+          "type": "Inviare il preventivo",
+          "into": {
+            "placeholder": "Che cosa devi fare?"
+          },
+          "cps": 14
+        },
+        {
+          "t": 3.4,
+          "press": "Enter"
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "blank",
+      "dur": 3.5,
+      "transition": {
+        "kind": "flash",
+        "dur": 0.5
+      },
+      "say": [
+        {
+          "at": 0.5,
+          "text": "Taccuino le mette in fila."
+        }
+      ],
+      "overlays": [
+        {
+          "kind": "title",
+          "at": 0.1,
+          "dur": 3.3,
+          "logo": true,
+          "text": "{brand.name}",
+          "sub": "Le cose da fare, in ordine"
+        }
+      ]
+    },
+    {
+      "kind": "app",
+      "shot": "aggiungi",
+      "dur": 7,
+      "url": "/",
+      "enter3d": false,
+      "transition": {
+        "kind": "slide",
+        "dur": 0.6
+      },
+      "say": [
+        {
+          "at": 0.4,
+          "text": "Scrivi un'attività e premi Aggiungi: compare in cima, subito."
+        }
+      ],
+      "time": [
+        [
+          0,
+          0.2
+        ],
+        [
+          3.5,
+          "add+0.4"
+        ],
+        [
+          7,
+          "add+4"
+        ]
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "zoom": 1.6,
+          "mark": "ask"
+        },
+        {
+          "at": 4,
+          "zoom": 1.6,
+          "mark": "ask"
+        },
+        {
+          "at": 5,
+          "zoom": 1.5,
+          "mark": "lista"
+        }
+      ],
+      "spots": [
+        {
+          "at": 4.6,
+          "dur": 2,
+          "mark": "lista",
+          "pad": 8
+        }
+      ],
+      "overlays": [
+        {
+          "kind": "lower",
+          "at": 3.8,
+          "dur": 3,
+          "kicker": "AGGIUNGI",
+          "text": "Un'attività in tre secondi",
+          "sub": "e compare in cima"
+        }
+      ]
+    },
+    {
+      "kind": "full",
+      "shot": "numeri",
+      "dur": 4.5,
+      "transition": {
+        "kind": "wipe",
+        "dur": 0.7
+      },
+      "fx": {
+        "kenburns": [
+          1,
+          1.08
+        ]
+      },
+      "say": [
+        {
+          "at": 0.3,
+          "text": "E i numeri della settimana, sempre sotto gli occhi."
+        }
+      ],
+      "overlays": [
+        {
+          "kind": "counters",
+          "at": 1.6,
+          "dur": 2.8,
+          "items": [
+            {
+              "value": 72,
+              "label": "% fatto"
+            },
+            {
+              "value": 3,
+              "label": "persone"
+            }
+          ]
+        },
+        {
+          "kind": "badge",
+          "at": 0.5,
+          "dur": 3.8,
+          "text": "esempio"
+        }
+      ]
+    },
+    {
+      "kind": "outro",
+      "dur": 4,
+      "transition": {
+        "kind": "fade",
+        "dur": 0.8
+      },
+      "say": [
+        {
+          "at": 0.6,
+          "text": "Taccuino."
+        }
+      ],
+      "text": "{brand.name}",
+      "sub": "Le cose da fare, in ordine.",
+      "tag": "Un esempio del motore promo-video"
+    }
+  ],
+  "name": "verticale"
+}

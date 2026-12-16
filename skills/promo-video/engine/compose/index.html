@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>promo — compositor</title>
+<link rel="stylesheet" href="style.css">
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><div class="grid"></div></div>
+  <div id="clips"></div>
+  <div id="flash"></div>
+  <div id="scanline"></div>
+  <div id="leak"></div>
+  <div id="vignette"></div>
+  <canvas id="grain" width="480" height="270"></canvas>
+  <div id="overlays"></div>
+</div>
+<script type="module" src="compose.js"></script>
+</body>
+</html>

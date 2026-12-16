@@ -1,0 +1,181 @@
+{
+  "title": "Nome del progetto — video promozionale",
+  "site": "http://127.0.0.1:3000",
+  "brand": {
+    "name": "Nome",
+    "domain": "nome.example.it",
+    "url": "nome.example.it",
+    "accent": "#e8508a",
+    "accent2": "#b4235a",
+    "accent3": "#8b5cf6",
+    "bg": "#110c14",
+    "ink": "#f6f1ea",
+    "logo": "logo.svg"
+  },
+  "video": {
+    "width": 2560,
+    "height": 1440,
+    "fps": 30,
+    "crf": 18
+  },
+  "capture": {
+    "viewport": [
+      1600,
+      900
+    ],
+    "scale": 2,
+    "locale": "it-IT",
+    "timezone": "Europe/Rome",
+    "hide": [],
+    "hide_text": []
+  },
+  "look": {
+    "background": "blobs",
+    "grain": 0.05,
+    "vignette": true,
+    "leak": false
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "model": "eleven_multilingual_v2",
+    "voice": "gfKKsLN1k0oYYN9n2dXX",
+    "language": "it",
+    "settings": {
+      "stability": 0.4,
+      "similarity_boost": 0.75,
+      "style": 0.4,
+      "use_speaker_boost": true
+    },
+    "max_tempo": 1.15,
+    "music_duck_db": -14
+  },
+  "music": null,
+  "shots": [
+    {
+      "id": "home",
+      "path": "/",
+      "setup": [
+        {
+          "wait": 1000
+        }
+      ],
+      "actions": [
+        {
+          "wait": 600
+        },
+        {
+          "mark": "titolo",
+          "box": "h1"
+        },
+        {
+          "hover": {
+            "role": "button",
+            "name": "Inizia"
+          },
+          "name": "cta"
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "tail": 0.5
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "scene",
+      "scene": "problema",
+      "dur": 7,
+      "say": [
+        {
+          "at": 0.4,
+          "text": "Il problema che il progetto risolve, in una frase."
+        }
+      ]
+    },
+    {
+      "kind": "blank",
+      "dur": 4.5,
+      "transition": {
+        "kind": "flash",
+        "dur": 0.5
+      },
+      "say": [
+        {
+          "at": 0.6,
+          "text": "Nome. Che cosa fa, in sette parole."
+        }
+      ],
+      "overlays": [
+        {
+          "kind": "title",
+          "at": 0.1,
+          "dur": 4.2,
+          "logo": true,
+          "text": "{brand.name}",
+          "sub": "Che cosa fa, in sette parole"
+        }
+      ]
+    },
+    {
+      "kind": "app",
+      "shot": "home",
+      "dur": 6,
+      "url": "/",
+      "enter3d": true,
+      "transition": {
+        "kind": "rise",
+        "dur": 0.7
+      },
+      "say": [
+        {
+          "at": 0.5,
+          "text": "Ecco l'app: una frase su ciò che si vede."
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "zoom": 1
+        },
+        {
+          "at": 1.2,
+          "zoom": 1.4,
+          "mark": "cta"
+        },
+        {
+          "at": 6,
+          "zoom": 1.45,
+          "mark": "cta"
+        }
+      ],
+      "overlays": [
+        {
+          "kind": "lower",
+          "at": 2.5,
+          "dur": 3.2,
+          "kicker": "PROVALO",
+          "text": "Una cosa che si fa",
+          "sub": "e perché conta"
+        }
+      ]
+    },
+    {
+      "kind": "outro",
+      "dur": 6,
+      "transition": {
+        "kind": "fade",
+        "dur": 0.8
+      },
+      "say": [
+        {
+          "at": 0.7,
+          "text": "Nome. La promessa in una riga."
+        }
+      ],
+      "text": "{brand.name}",
+      "sub": "La promessa in una riga.",
+      "tag": "Il posizionamento in poche parole"
+    }
+  ]
+}

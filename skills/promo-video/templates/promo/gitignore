@@ -1,0 +1,4 @@
+node_modules/
+out/
+final/*.mp4
+final/*.jpg
