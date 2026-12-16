@@ -8,6 +8,8 @@
 //   clip: <target> | [x, y, w, h]   film only that part of the page (e.g. the photo, the map)
 //   canvas: <target>                what a point target [fx, fy] is a fraction of (default the viewport)
 //   keys: [{t, ...values, ease}]    keyframes for hooks.frame(): api.sample(keys, t) interpolates them
+//   follow_mouse: true              the real mouse follows the drawn cursor frame by frame (hover effects of the
+//                                   app, e.g. a label under the pointer); otherwise it moves only for an action
 //   animations: "frame" (default)   the page's CSS animations and transitions paused and set to the frame's time;
 //               "live"              left running on the clock
 //
@@ -18,6 +20,7 @@
 //   {t, type: "text", into, cps?}                typed over the following frames, cps characters a second (default 10)
 //   {t, range: <target>, from, to, dur}          a slider moved from `from` to `to` in dur s
 //   {t, wheel: dy, dur?}                         the page scrolled by dy pixels over dur s (default 0.8)
+//   {t, cursor: "hide" | "show"}                 the drawn cursor disappears (the page went full screen) or comes back
 //   settle: ms                                   real time given to the app after an action (default 300)
 // hooks.open(page, shot, api) runs after setup; hooks.frame(page, shot, t, api) before every frame (the place to
 // drive the app's own state, e.g. a 3D camera from api.sample(shot.keys, t)); hooks.ready(page, shot, t, api) is
@@ -30,6 +33,21 @@ import { runActions } from './screencast.mjs';
 import { EASE, sample } from '../compose/keys.js';
 
 const POINTER = ['click', 'tap', 'hover'];
+
+// Where the compositor draws the cursor at time t (the same rule as cursorAt in compose.js), in the frame's pixels.
+function cursorPos(marks, t) {
+  const pts = marks.filter((m) => m.box && (m.kind === 'click' || m.kind === 'hover'));
+  if (!pts.length) return null;
+  const c = (b) => [b[0] + b[2] / 2, b[1] + b[3] / 2];
+  let pos = [c(pts[0].box)[0] + 220, c(pts[0].box)[1] + 160];
+  for (const m of pts) {
+    const tr = m.travel ?? 0.55;
+    if (t >= m.t + tr) { pos = c(m.box); continue; }
+    if (t > m.t) { const p = EASE.inOut((t - m.t) / tr); pos = [pos[0] + (c(m.box)[0] - pos[0]) * p, pos[1] + (c(m.box)[1] - pos[1]) * p]; }
+    break;
+  }
+  return pos;
+}
 
 export async function captureFrames(browser, board, hooks, P, shot) {
   const fps = shot.fps || board.video.fps;
@@ -127,6 +145,9 @@ export async function captureFrames(browser, board, hooks, P, shot) {
           a.scrolled = y;
           if (p >= 1) a.done = true;
           continue;
+        } else if (a.cursor) {
+          marks.push({ t: a.t, kind: 'cursor', hidden: a.cursor === 'hide' });
+          a.done = true;
         } else {
           if (a.mark) marks.push({ t: a.t, kind: 'mark', name: a.mark, box: a.box ? local(await box(locate(page, a.box))) : null });
           else await runActions(page, [Object.fromEntries(Object.entries(a).filter(([k]) => !['t', 'settle'].includes(k)))],
@@ -134,6 +155,10 @@ export async function captureFrames(browser, board, hooks, P, shot) {
           a.done = true;
         }
         await page.waitForTimeout(a.settle ?? 300);
+      }
+      if (shot.follow_mouse) {
+        const p = cursorPos(marks, t);
+        if (p) await page.mouse.move(p[0] + (clip ? clip.x : 0), p[1] + (clip ? clip.y : 0));
       }
       if (!live) {
         // CSS animations and transitions at the frame's time, each from when it was first seen
@@ -149,7 +174,7 @@ export async function captureFrames(browser, board, hooks, P, shot) {
       if (hooks.ready) await hooks.ready(page, shot, t, api);
       else await page.waitForTimeout(shot.settle_ms ?? 16);
       await page.screenshot({ path: path.join(dir, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 92, ...(clip ? { clip } : {}) });
-      if (i % fps === 0) process.stdout.write(`\r  ${shot.id}: ${i}/${frames}`);
+      if (process.stdout.isTTY && i % fps === 0) process.stdout.write(`\r  ${shot.id}: ${i}/${frames}`);
     }
   } catch (e) { process.stdout.write('\n'); await fail(e); }
   const size = clip ? [clip.width, clip.height] : [cw, ch];

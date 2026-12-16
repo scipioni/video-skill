@@ -180,6 +180,8 @@ function makeView(parent, c, shotId, chrome) {
 }
 // The drawn cursor: it travels to each target in the `travel` seconds after the action noted it.
 function cursorAt(shot, st) {
+  const vis = shot.marks.filter((m) => m.kind === 'cursor' && m.t <= st).pop();
+  if (vis?.hidden) return null;
   const pts = shot.marks.filter((m) => m.box && (m.kind === 'click' || m.kind === 'hover'));
   if (!pts.length) return null;
   let pos = [center(pts[0].box)[0] + 220, center(pts[0].box)[1] + 160];
@@ -478,7 +480,11 @@ window.seek = async function seek(frame) {
       s.row.style.opacity = EASE.out(p);
       s.row.style.transform = `translateX(${(1 - EASE.out(p)) * 120}px)`;
     });
-    if (it.scene) { it.scene.tl.seek(lt, false); if (it.scene.update) it.scene.update(lt); }
+    if (it.scene) {
+      it.scene.tl.seek(lt, false);
+      if (it.scene.update) it.scene.update(lt);
+      if (it.scene.ready) loads.push(it.scene.ready);   // images and data a scene loads (e.g. Promise.all of img.decode())
+    }
 
     // the incoming side of this clip's transition
     const tr = it.transition;

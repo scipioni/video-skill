@@ -5,7 +5,8 @@
 //   {goto: "/path"}                         navigate (relative to the site, or an absolute address)
 //   {follow: <target>}                      open the href of a link (links that open a new tab)
 //   {waitFor: <target>, timeout?, state?}   wait until it is visible (state: "hidden" to wait for it to go)
-//   {click: <target>, travel?, position?}   the drawn cursor travels there (travel ms, default 650), then a real click
+//   {click|tap: <target>, travel?, position?} the drawn cursor travels there (travel ms, default 650), then a real click;
+//                                           a target [fx, fy] is a point of shot.canvas (a target) or of the viewport
 //   {hover: <target>, travel?}              the cursor travels there and the real mouse moves over it
 //   {type: "text", into?: <target>, cps?}   types character by character (cps characters a second, default 14)
 //   {fill: "text", into: <target>}          sets a field at once
@@ -14,6 +15,7 @@
 //   {scroll: <target>, block?, settle?}     brings an element into view, smoothly
 //   {wheel: dy}                             scrolls the page by dy pixels, smoothly
 //   {mark: "name", box?: <target>}          remembers a time (and a box) by name, for zooms, spotlights, `time`
+//   {cursor: "hide" | "show"}               the drawn cursor disappears (e.g. the page went full screen) or comes back
 //   {ifVisible: <target>}                   clicks it only when it is there (a cookie bar, a tip)
 //   {css: "..."}                            adds a style to the page
 //   {eval: "js"}                            runs code in the page
@@ -40,15 +42,26 @@ export async function runActions(page, actions, { board, hooks, shot, clock, mar
       await page.waitForLoadState('load').catch(() => {});
     } else if (a.waitFor) {
       await locate(page, a.waitFor).waitFor({ state: a.state || 'visible', timeout: a.timeout ?? 120000 });
-    } else if (a.click || a.hover) {
-      const loc = locate(page, a.click || a.hover);
+    } else if ((a.click || a.tap || a.hover) && Array.isArray(a.click || a.tap || a.hover)) {
+      const [fx, fy] = a.click || a.tap || a.hover;
+      const vp = page.viewportSize();
+      const c = shot.canvas ? await box(locate(page, shot.canvas)) : [0, 0, vp.width, vp.height];
+      if (!c) throw new Error(`canvas ${JSON.stringify(shot.canvas)} is not on screen`);
+      const x = c[0] + c[2] * fx, y = c[1] + c[3] * fy, b = [x - 2, y - 2, 4, 4];
+      const travel = (a.travel ?? 650) / 1000;
+      note({ kind: a.hover ? 'hover' : 'click', box: b, name: a.name, travel });
+      await page.mouse.move(x, y, { steps: 12 });
+      if (clock) await page.waitForTimeout(travel * 1000);
+      if (!a.hover) { note({ kind: 'press', box: b }); await page.mouse.click(x, y); }
+    } else if (a.click || a.tap || a.hover) {
+      const loc = locate(page, a.click || a.tap || a.hover);
       await loc.scrollIntoViewIfNeeded();
       const b = await box(loc);
       const travel = (a.travel ?? 650) / 1000;
-      note({ kind: a.click ? 'click' : 'hover', box: b, name: a.name, travel });
+      note({ kind: a.hover ? 'hover' : 'click', box: b, name: a.name, travel });
       if (b) await page.mouse.move(b[0] + b[2] / 2, b[1] + b[3] / 2, { steps: 12 });
       await page.waitForTimeout(travel * 1000);  // the drawn cursor travels there meanwhile
-      if (a.click) { note({ kind: 'press', box: b }); await loc.click(a.position ? { position: a.position } : {}); }
+      if (!a.hover) { note({ kind: 'press', box: b }); await loc.click(a.position ? { position: a.position } : {}); }
     } else if (a.type !== undefined) {
       if (a.into) {
         const loc = locate(page, a.into);
@@ -75,6 +88,8 @@ export async function runActions(page, actions, { board, hooks, shot, clock, mar
       const steps = 30;
       for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, a.wheel / steps); await page.waitForTimeout(16); }
       await page.waitForTimeout(400);
+    } else if (a.cursor) {
+      note({ kind: 'cursor', hidden: a.cursor === 'hide' });
     } else if (a.mark) {
       note({ kind: 'mark', name: a.mark, box: a.box ? await box(locate(page, a.box)) : null });
     } else if (a.ifVisible) {

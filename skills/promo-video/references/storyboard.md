@@ -52,7 +52,7 @@ Azioni, in ordine (ognuna può avere `name`: diventa un segno per `camera`, `spo
 | `{goto: "/percorso"}` | naviga |
 | `{follow: <target>}` | apre l'href di un link (quelli che aprono una scheda nuova) |
 | `{waitFor: <target>, timeout, state}` | aspetta che sia visibile (`state: "hidden"`: che sparisca) |
-| `{click: <target>, travel, position}` | il cursore disegnato ci va in `travel` ms (650), poi clic vero |
+| `{click\|tap: <target>, travel, position}` | il cursore disegnato ci va in `travel` ms (650), poi clic vero; `[fx, fy]` è un punto di `canvas` (o del viewport), anche nel `setup` |
 | `{hover: <target>, travel}` | il cursore ci va, il mouse vero anche |
 | `{type: "testo", into, cps}` | scrive un carattere alla volta (14 al secondo) |
 | `{fill: "testo", into}` | riempie un campo di colpo |
@@ -61,6 +61,7 @@ Azioni, in ordine (ognuna può avere `name`: diventa un segno per `camera`, `spo
 | `{scroll: <target>, block, settle}` | porta un elemento in vista, morbido |
 | `{wheel: dy}` | scorre la pagina di dy pixel, morbido |
 | `{mark: "nome", box: <target>}` | un segno: tempo (e riquadro) |
+| `{cursor: "hide" \| "show"}` | il cursore disegnato sparisce (la pagina è passata a tutto schermo) o torna |
 | `{ifVisible: <target>}` | clic solo se c'è (banner dei cookie) |
 | `{css: "..."}`, `{eval: "js"}` | stile o codice nella pagina |
 | `{<nome>: ...}` | azione del progetto, `hooks.actions[nome]` |
@@ -78,7 +79,9 @@ del video / larghezza del viewport (fotogrammi già alla misura d'uscita).
 
 Azioni a tempo: tutte quelle dello screencast, più `{t, click|tap: <target> | [fx, fy], move}` (il cursore parte
 `move` s prima, 0.7), `{t, hover}`, `{t, type, into, cps}` (scritto nei fotogrammi seguenti, 10 c/s),
-`{t, range: <target>, from, to, dur}` (uno slider), `{t, wheel: dy, dur}`, e `settle` (ms reali dopo l'azione, 300).
+`{t, range: <target>, from, to, dur}` (uno slider), `{t, wheel: dy, dur}`, `{t, cursor: "hide"}`, e `settle` (ms reali
+dopo l'azione, 300). `follow_mouse: true`: il mouse vero segue il cursore disegnato fotogramma per fotogramma (per gli
+effetti al passaggio del mouse, come l'etichetta della zona sotto il dito).
 Lo stato proprio dell'app (camera 3D, mappa) si guida con `hooks.open/frame/ready` e `api.sample(shot.keys, t)`.
 
 ## Timeline (`timeline[]`)

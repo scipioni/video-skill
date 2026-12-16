@@ -20,8 +20,11 @@ codice del progetto. Non serve migrare un video finito: si migra quando lo si de
 | clip senza `kind` (smalleye, colorme) | restano così: senza `kind` e con `shot` è `full` |
 | `video.capture_css_width` / `css_width` / `css_height` | `viewport` della ripresa (o `capture.frames_viewport`) |
 | `music` stringa + `music_gain_db` | `music: {file, gain_db}` |
-| `fx.zoom` di colorme (`{t, s, x, y}` in %) | `camera` `{at, zoom, x, y}` in pixel della ripresa (x = % × larghezza / 100) |
+| `fx.zoom` di colorme (`{t, s, x, y}` in %: il punto resta fermo) | `camera` `{at, zoom, x, y}` in pixel della ripresa: la camera porta il punto al centro, quindi per la stessa inquadratura x = p + (w/2 − p) / zoom con p = x% × w / 100 (idem per y) |
 | clip `call` di sofia | `say` con `voice` per riga (le voci dei due interlocutori) e una scena del progetto per la grafica; `audio` per una registrazione vera |
+| target di colorme: `within` = data-testid, nomi esatti | `within` è un selettore CSS (`[data-testid=ral-results]`); `role`+`name` e `label` vanno con `exact: true` (il default ora è parziale) |
+| `{tap, wait}` nel `setup`, `wait` dopo un'azione a tempo, `hideCursor`, `hover: true` | `{tap}` + `{wait}`; `settle`; `{t, cursor: "hide"}`; `follow_mouse: true` |
+| `cursor_from` | non serve: il cursore entra dal primo obiettivo |
 | `board.out`, `board.final` | `out`; il finale si copia con `render --final` in `final/promo<-name>-<data>.mp4` |
 | `node render.mjs`, `node capture.mjs`, ... | `promo render`, `promo capture`, ... |
 
@@ -32,5 +35,9 @@ Procedura:
 3. `promo check`: dice quali clip, scene e segni non tornano.
 4. Le riprese esistenti in `out/shots/` restano valide (stesso formato): `promo render --still` su alcuni momenti e
    confronto con i provini del vecchio finale, prima di rifilmare.
-5. Togliere i file della vecchia catena (`capture.mjs`, `compose.html`, `render.mjs`, `voice.mjs`, `keys.js`,
+5. **Cache della voce**: la vecchia catena calcolava l'hash delle frasi senza `instructions` e `url`
+   (`[provider, model, voice, language, settings, text]`); il motore li include. Prima di `promo voice` copiare ogni
+   `out/voice/<vecchio>.wav` sul nome nuovo (`[provider, model, voice, language, settings, instructions, url, text]`,
+   sha1, primi 12 caratteri), altrimenti si ripagano tutte le frasi. Fatto così per colorme (2026-12-16).
+6. Togliere i file della vecchia catena (`capture.mjs`, `compose.html`, `render.mjs`, `voice.mjs`, `keys.js`,
    `stills.mjs`, `package*.json`, `node_modules/`) solo dopo che il render nuovo è stato guardato e approvato.

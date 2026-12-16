@@ -3,7 +3,8 @@
 // Draws the timeline over the captured shots with the compositor (engine/compose, plus the project's scenes.js) and
 // encodes it with the soundtrack of `promo voice` (else the bare music, faded out).
 //   --scale 0.5   a preview at half size (<out>/preview.mp4): minutes instead of tens of minutes
-//   --still 42.5  one frame, <out>/still<-name>-42.5.png: look at it before rendering the whole video
+//   --still 42.5  one frame, <out>/still<-name>-42.5.png: look at it before rendering the whole video (several:
+//                 --still 3,12.5,40; --out f.png for a single one)
 //   --from/--to   a slice, in seconds
 //   --jobs n      that many browsers draw stretches of the video side by side (default: a third of the cores, at most 8);
 //                 the parts are joined without re-encoding
@@ -55,11 +56,16 @@ export async function main(argv) {
   const { duration, frames } = first;
   try {
     if (opts.still !== undefined) {
-      await first.page.evaluate((f) => window.seek(f), Math.round(Number(opts.still) * fps));
-      const file = `${P.OUT}/still${P.sfx}-${opts.still}.png`;
+      // one or more instants (--still 6.2,12.5,30): one stage for all of them; --out names a single still's file
+      const ts = String(opts.still).split(',').filter(Boolean);
       await fs.mkdir(P.OUT, { recursive: true });
-      await first.page.screenshot({ path: file });
-      console.log(file);
+      for (const s of ts) {
+        await first.page.evaluate((f) => window.seek(f), Math.round(Number(s) * fps));
+        const file = opts.out && ts.length === 1 ? opts.out : `${P.OUT}/still${P.sfx}-${s}.png`;
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await first.page.screenshot({ path: file });
+        console.log(file);
+      }
       return;
     }
     const out = opts.out || (scale < 1 ? P.preview : P.video);
@@ -76,7 +82,9 @@ export async function main(argv) {
 
     let done = 0;
     const t0 = Date.now();
-    const tick = () => { if (++done % fps === 0) process.stdout.write(`\r  ${done}/${to - from} (${((Date.now() - t0) / 1000).toFixed(0)} s)`); };
+    // progress: on a terminal every second of video on one line; otherwise (a log, an agent) about every 10%
+    const every = process.stdout.isTTY ? fps : Math.max(fps, Math.ceil((to - from) / 10));
+    const tick = () => { if (++done % every === 0) process.stdout.write(`${process.stdout.isTTY ? '\r' : ''}  ${done}/${to - from} (${((Date.now() - t0) / 1000).toFixed(0)} s)${process.stdout.isTTY ? '' : '\n'}`); };
     const tmp = path.join(path.dirname(out), `parts-${path.basename(out, '.mp4')}`);
     await fs.rm(tmp, { recursive: true, force: true });
     await fs.mkdir(tmp, { recursive: true });

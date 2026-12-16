@@ -18,6 +18,9 @@ export const css = `.mia-classe { ... }`;
 - `el`: il DOM della scena, costruito una volta. `tl`: una timeline GSAP **in pausa**; il compositore la porta al
   tempo locale della clip a ogni fotogramma (`tl.seek(lt)`). `update(lt)`: per ciò che una timeline non fa (punti
   che scorrono su un filo, numeri che contano).
+- `ready` (facoltativo): una Promise che il compositore aspetta prima di ogni fotogramma della scena: immagini
+  (`Promise.all(imgs.map((i) => i.decode()))`) o dati caricati dalla cartella del progetto
+  (`new URL('file.json', import.meta.url)`: le scene stanno in `/project/`).
 - Niente `Date.now()`, `requestAnimationFrame`, `setTimeout`, stato tenuto fra un fotogramma e l'altro: ogni
   fotogramma deve potersi disegnare da solo (il render divide il video fra più browser).
 - Coordinate sul palco 1920x1080 (1080x1920 in verticale: `kit.W`, `kit.H`).
