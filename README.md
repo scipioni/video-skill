@@ -49,6 +49,7 @@ promo capture
 promo voice           # a pagamento, con cache per riga
 promo render --still 12.5 | --scale 0.5 | --final
 promo sheet out/preview.mp4
+promo web final/promo-<data>.mp4   # versione web: 1080p H.264 (la fa anche render --final)
 ```
 
 ## Sviluppo del motore
