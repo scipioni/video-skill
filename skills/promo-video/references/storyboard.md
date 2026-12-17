@@ -149,5 +149,7 @@ la voce. `chars_per_s` (14): la stima di `check` prima della sintesi. `say[].voi
 ## Musica
 
 `music`: `"music/traccia.mp3"` (dall'inizio, sfumata alla fine) oppure
-`{file, parts: [[da, a], ...], crossfade: 0.12, gain_db: -10, start}`: i pezzi si uniscono in ordine con dissolvenze brevi
-e il risultato finisce con il video (la chiusura vera della traccia cade sulla chiusura). Taglia sui confini di battuta.
+`{file, parts: [[da, a], ...], crossfade: 0.12, gain_db: -10, start, fade_in: 0.6, fade_curve: "tri"}`: i pezzi si uniscono in ordine con
+dissolvenze brevi e il risultato finisce con il video (la chiusura vera della traccia cade sulla chiusura). Taglia sui confini di battuta.
+`fade_in`: i secondi in cui la musica sale dal silenzio (un'apertura di sola musica che cresce, prima della voce);
+`fade_curve`: la curva di `afade` di ffmpeg (`tri` lineare, `qua` o `cub` più lente all'inizio).

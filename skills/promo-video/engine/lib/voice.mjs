@@ -129,7 +129,7 @@ export async function main(argv) {
     inputs.push('-i', music.file);
     const ms = Math.round(music.delay * 1000);
     const fadeOut = Math.max(0, total - 2);
-    graph += `;[voice]asplit[vo][sc];[${n}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${music.gain}dB,afade=t=in:st=0:d=0.6,adelay=${ms}|${ms},apad,atrim=0:${total}`
+    graph += `;[voice]asplit[vo][sc];[${n}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${music.gain}dB,afade=t=in:st=0:d=${music.fadeIn}:curve=${music.fadeCurve},adelay=${ms}|${ms},apad,atrim=0:${total}`
       + (music.fadeOut ? `,afade=t=out:st=${fadeOut}:d=2` : '') + '[mus]'
       + `;[mus][sc]sidechaincompress=threshold=0.03:ratio=${Math.max(2, Math.round(-(V.music_duck_db ?? -14) / 2))}:attack=20:release=400[duck]`
       + ';[vo][duck]amix=inputs=2:normalize=0,alimiter=limit=0.95[out]';
@@ -145,12 +145,16 @@ export async function main(argv) {
   }
 }
 
-// music: "file" (from the start, faded out with the video) or {file, parts: [[from, to], ...], crossfade, gain_db}.
+// music: "file" (from the start, faded out with the video) or {file, parts: [[from, to], ...], crossfade, gain_db,
+// start, fade_in, fade_curve}.
 // With parts, the pieces are joined in order with short crossfades (cut them on bar lines: a crossfade off the beat
 // is heard) and the result is placed so that it ends with the video: the track's own ending lands on the outro.
 function fitMusic(m, total, P) {
   const conf = typeof m === 'string' ? { file: m } : m;
-  if (!conf.parts) return { file: conf.file, gain: conf.gain_db ?? -10, delay: conf.start ?? 0, fadeOut: true };
+  // fade_in: seconds for the music to rise from silence (an opening where only the music grows); fade_curve: ffmpeg
+  // afade curve ("tri" linear, "qua"/"cub" slower at first, "exp")
+  const fade = { fadeIn: conf.fade_in ?? 0.6, fadeCurve: conf.fade_curve ?? 'tri' };
+  if (!conf.parts) return { file: conf.file, gain: conf.gain_db ?? -10, delay: conf.start ?? 0, fadeOut: true, ...fade };
   const xf = conf.crossfade ?? 0.12;
   const ins = conf.parts.flatMap(() => ['-i', conf.file]);
   let g = conf.parts.map(([a, b], i) => `[${i}:a]atrim=${a}:${b},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[p${i}]`).join(';');
@@ -162,5 +166,5 @@ function fitMusic(m, total, P) {
   const length = probe(out);
   const delay = Math.max(0, total - length);
   console.log(`${out}: ${conf.parts.map(([a, b]) => `${a}-${b}`).join(' + ')} = ${length.toFixed(2)} s, from ${delay.toFixed(2)} s`);
-  return { file: out, gain: conf.gain_db ?? -10, delay, fadeOut: length > total };
+  return { file: out, gain: conf.gain_db ?? -10, delay, fadeOut: length > total, ...fade };
 }
