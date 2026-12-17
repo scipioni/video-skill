@@ -8,7 +8,8 @@
 //                 similarity_boost, style, use_speaker_boost, speed}; key ELEVENLABS_API_KEY
 //   "openai"      model e.g. gpt-4o-mini-tts, voice e.g. "coral", instructions (tone, pronunciation); key OPENAI_API_KEY
 //   "http"        an OpenAI-compatible /v1/audio/speech at `url` (a local TTS), no key unless key_env
-// A line may name its own voice: say: [{at, text, voice}] (a dialogue, a customer and an agent).
+// A line may name its own voice and language: say: [{at, text, voice, language}] (a dialogue, a customer and an agent;
+// a line in English in an Italian video).
 // Each line is synthesized once, cached in out/voice/ by a hash of everything that shapes it: changing a line pays for
 // that line only. Silence around the words is trimmed; a line longer than its slot (until the next line or the end)
 // is sped up, pitch kept, up to max_tempo (default 1.15), and reported if it still overruns: shorten or move it.
@@ -35,14 +36,14 @@ export async function main(argv) {
   const lines = [];
   const beds = [];
   for (const c of clips) {
-    for (const s of c.say || []) lines.push({ at: c.start + s.at, text: String(s.text), voice: s.voice || V.voice, clip: c.idx });
+    for (const s of c.say || []) lines.push({ at: c.start + s.at, text: String(s.text), voice: s.voice || V.voice, language: s.language || V.language, clip: c.idx });
     // a real recording (a call, a demo's own sound) placed whole: audio: "file" | {file, at, gain_db}
     if (c.audio) { const a = typeof c.audio === 'string' ? { file: c.audio } : c.audio; beds.push({ at: c.start + (a.at ?? 0), file: a.file, gain: a.gain_db ?? 0 }); }
   }
   lines.sort((a, b) => a.at - b.at);
 
-  async function speak(text, voice) {
-    const id = crypto.createHash('sha1').update(JSON.stringify([provider, V.model, voice, V.language, V.settings, V.instructions, V.url, text])).digest('hex').slice(0, 12);
+  async function speak(text, voice, language = V.language) {
+    const id = crypto.createHash('sha1').update(JSON.stringify([provider, V.model, voice, language, V.settings, V.instructions, V.url, text])).digest('hex').slice(0, 12);
     const file = path.join(P.voice, `${id}.wav`);
     try { await fs.access(file); return file; } catch { /* synthesize */ }
     await fs.mkdir(P.voice, { recursive: true });
@@ -51,7 +52,7 @@ export async function main(argv) {
       resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=${V.format || 'mp3_44100_128'}`, {
         method: 'POST',
         headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-        body: JSON.stringify({ text, model_id: V.model || 'eleven_multilingual_v2', ...(V.language ? { language_code: V.language } : {}),
+        body: JSON.stringify({ text, model_id: V.model || 'eleven_multilingual_v2', ...(language ? { language_code: language } : {}),
           ...(V.settings ? { voice_settings: V.settings } : {}) }),
       });
     } else {
@@ -84,7 +85,7 @@ export async function main(argv) {
   const TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,'
     + 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse';
   for (const l of lines) {
-    const raw = await speak(l.text, l.voice);
+    const raw = await speak(l.text, l.voice, l.language);
     l.file = raw.replace(/\.wav$/, '-trim.wav');
     try { await fs.access(l.file); } catch { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', TRIM, l.file]); }
     l.dur = probe(l.file);

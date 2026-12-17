@@ -144,7 +144,7 @@ del titolo), `blur` (dissolvenza a fuoco; 1.5 s o più è un taglio morbido), `s
 - `http`: un TTS compatibile OpenAI su `url` (`/v1/audio/speech`), senza chiave salvo `key_env`.
 
 `max_tempo` (1.15): quanto si può accelerare una riga che sfora. `music_duck_db` (-14): quanto scende la musica sotto
-la voce. `chars_per_s` (14): la stima di `check` prima della sintesi. `say[].voice` cambia voce per una riga (dialoghi).
+la voce. `chars_per_s` (14): la stima di `check` prima della sintesi. `say[].voice` cambia voce per una riga (dialoghi), `say[].language` la lingua (una battuta inglese in un video italiano).
 
 ## Musica
 
