@@ -45,7 +45,13 @@ colorme (colorami). Ogni progetto tiene le sue note specifiche nel README di `pr
 - ElevenLabs `eleven_multilingual_v2`, voce italiana `gfKKsLN1k0oYYN9n2dXX`, stability 0.4, similarity 0.75, style 0.4.
 - Pronuncia: nelle frasi `say` le parole straniere come si pronunciano («chèi-pi-ài», «èss-chiu-èl», «Ghitèa», «uòt if»,
   «fòrcast», «Vi-rial-kam»), gli accenti dove la voce sbaglia («Colòrami», «panoràmiche»); a schermo la grafia normale.
-  Verificare con `voice --try <voce> --text "..."` e ascoltare (o con la trascrizione di ElevenLabs).
+  Verificare con `voice --try <voce> --text "..."` e ascoltare.
+- La trascrizione di ElevenLabs (Scribe) non basta: scrive la parola giusta anche quando la voce dice «clod» per
+  «cloud» o «straiming» per «streaming». Meglio un riconoscitore di fonemi, `facebook/wav2vec2-xlsr-53-espeak-cv-ft`
+  (transformers, dà IPA), confrontato con `espeak-ng -v en-us --ipa "parola"`; ogni sintesi è diversa, quindi va
+  controllata la ripresa usata nel video (il pezzo della colonna sonora), non una prova a parte.
+- Le parole inglesi già entrate nell'italiano («streaming», «cloud», «LiveKit») si scrivono in inglese: la grafia
+  fonetica («strìming», «Claud») le peggiora. La grafia fonetica serve per sigle e nomi meno comuni.
 - Le righe che sforano: accorciare la frase o anticipare `at`; l'accelerazione oltre 1.15 si sente.
 - Le voci di un dialogo recitato (una telefonata) sono un ripiego dichiarato: quando c'è, una registrazione vera
   (non di clienti) va in `audio` della clip.
