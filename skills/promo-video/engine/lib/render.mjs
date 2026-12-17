@@ -10,6 +10,7 @@
 //                 the parts are joined without re-encoding
 //   --cpu         draw in software (no GPU: about ten times slower)
 //   --final       the whole video at full size is also copied to final/promo<-name>-<date>.mp4, with its contact sheet
+//                 and its web version (promo web: final/promo<-name>-<date>-web.mp4, 1080p H.264)
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -18,6 +19,7 @@ import path from 'node:path';
 import { ENGINE, loadBoard, parseArgs, readShot, usedShots, chromePath, today } from './board.mjs';
 import { serve } from './serve.mjs';
 import { sheet } from './sheet.mjs';
+import { web } from './web.mjs';
 
 export async function main(argv) {
   const { pos, opts } = parseArgs(argv, ['cpu', 'final']);
@@ -128,6 +130,7 @@ export async function main(argv) {
         await fs.copyFile(out, fin);
         console.log(fin);
         console.log(await sheet(fin));
+        console.log(await web(fin));
       }
     }
   } finally {

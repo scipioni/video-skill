@@ -19,8 +19,9 @@ $PROMO voice [--try v1,v2]   # voce + musica → out/soundtrack.wav (A PAGAMENTO
 $PROMO music                 # candidati ElevenLabs Music (A PAGAMENTO: chiedere prima)
 $PROMO render --still 12.5   # un fotogramma → out/still-12.5.png
 $PROMO render --scale 0.5    # anteprima → out/preview.mp4 (secondi o pochi minuti)
-$PROMO render --final        # finale → final/promo-<data>.mp4 + provini
+$PROMO render --final        # finale → final/promo-<data>.mp4 + provini + versione web (-web.mp4)
 $PROMO sheet out/preview.mp4 --every 2   # provini: tutto il video in un'immagine
+$PROMO web final/promo-<data>.mp4        # versione web di un master già fatto: 1080p H.264, <nome>-web.mp4
 ```
 
 Ogni comando accetta come primo argomento un altro storyboard (`storyboard-verticale.json`): con `name` diverso

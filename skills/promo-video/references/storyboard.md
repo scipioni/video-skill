@@ -96,7 +96,7 @@ Ogni clip: `kind`, `dur` (s), `transition` `{kind, dur}` (si sovrappone alla cli
 | `blank` | | solo lo sfondo, per titoli e testi grandi (default senza `shot`) |
 | `app` | `shot, url, time, from, camera, spots, enter3d, scale, offset, cursor, ff` | la ripresa in una finestra del browser |
 | `full` | `shot, time, from, camera, spots, fx.kenburns, reveal, fit, cursor, ff` | la ripresa a tutto schermo (default con `shot`) |
-| `stack` | `crop [x,y,w,h], sides[], width, gap, time, stagger, offsetY` | righe: persona a sinistra, ritaglio della sua ripresa |
+| `stack` | `crop [x,y,w,h], sides[], width, gap, time, stagger, offsetY, left` | righe: persona a sinistra, ritaglio della sua ripresa (`left`: bordo sinistro del ritaglio in px dello stage; default allineato a destra con 80 px di margine) |
 | `split` | `sides[2], time` | due riprese affiancate in finestre |
 | `outro` | `text, sub, tag, credits, logo, url` | la chiusura, sopra l'ultima clip sfocata |
 

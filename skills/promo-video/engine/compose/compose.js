@@ -8,7 +8,7 @@
 //   app     a shot in a browser window: {shot, url, time, camera, spots, enter3d, scale, offset, cursor, ff}
 //   full    a shot filling the frame (the default for a clip with a shot and no kind): {shot, time, from, camera,
 //           fx: {kenburns: [from, to]}, reveal: {shot, at, dur}, fit: "cover"|"contain", cursor, ff}
-//   stack   rows of people, each with a crop of their own shot of the same page: {crop, sides[], width, gap, time}
+//   stack   rows of people, each with a crop of their own shot of the same page: {crop, sides[], width, gap, left, offsetY, time}
 //   split   two shots side by side in windows: {sides[2], time}
 //   outro   the closing card over the last clip, blurred: {text, sub, tag, credits, logo}
 // Each clip: dur, transition {kind, dur} (overlapping the previous clip), say[] (voice.mjs), overlays[].
@@ -383,7 +383,7 @@ window.setup = async function setup(board, shots, opt) {
         const row = $('div', 'stackrow', item.el, `<div class="who"><b style="background:${s.color || 'var(--accent)'}">${s.initials || ''}</b>${s.who || ''}<span>${s.role || ''}</span>${s.note ? `<em>${s.note}</em>` : ''}</div>`);
         Object.assign(row.style, { top: `${top0 + k * (ch * sc + gap)}px`, height: `${ch * sc}px` });
         const crop = $('div', 'crop', row);
-        Object.assign(crop.style, { width: `${cw * sc}px`, height: `${ch * sc}px`, left: `${W - 80 - cw * sc}px` });
+        Object.assign(crop.style, { width: `${cw * sc}px`, height: `${ch * sc}px`, left: `${c.left ?? W - 80 - cw * sc}px` });
         const img = $('img', '', crop);
         const [sw, sh] = SHOTS[s.shot].size;
         Object.assign(img.style, { width: `${sw}px`, height: `${sh}px`, transform: `scale(${sc}) translate(${-c.crop[0]}px, ${-c.crop[1]}px)` });
@@ -467,7 +467,7 @@ window.seek = async function seek(frame) {
         it.ffEl.style.opacity = slope > 1.5 ? 1 : 0;
       }
     }
-    if (it.sides) it.sides.forEach((s, k) => {
+    if (it.sides && it.kind === 'split') it.sides.forEach((s, k) => {
       drawView(s.view, s, s.shot, lt, null, loads);
       const p = clamp01((lt - 0.3 - k * 0.35) / 0.8);
       s.side.style.opacity = EASE.out(p);

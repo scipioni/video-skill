@@ -28,13 +28,27 @@ codice del progetto. Non serve migrare un video finito: si migra quando lo si de
 | `board.out`, `board.final` | `out`; il finale si copia con `render --final` in `final/promo<-name>-<data>.mp4` |
 | `node render.mjs`, `node capture.mjs`, ... | `promo render`, `promo capture`, ... |
 
+Differenze di stile trovate migrando camelia, galileo-assistant, galileo-cve, kamelia, smalleye e sofia (2026-12-17),
+da rimettere nel `css` di `scenes.js` quando il confronto dei fermi le mostra:
+
+- `.node`: il motore usa `box-sizing: border-box`, le vecchie `compose.html` no: riquadri più stretti e testo a capo
+  altrove. `.scene .node { box-sizing: content-box; }` li riporta uguali.
+- Nomi di classe già usati dal motore (`.ring`, `.counter`, ...): rinominarli con un prefisso del progetto.
+- `size` su `title`/`outro` non c'è più: dimensione e spaziatura del testo nel css del progetto.
+- I riflessi dello sfondo prendono i colori da `accent2`, `accent3`, `accent`: per altri colori, regole sui
+  `#bg .blob:nth-child(n)` (dipendono dall'ordine degli elementi).
+- L'animazione dei petali del logo non c'è: il logo entra intero (scala e rotazione).
+- Colonne della `split` e ritaglio della `stack` possono stare qualche decina di px altrove: `left` della stack,
+  css per la split.
+
 Procedura:
 
 1. Copiare `storyboard.json` così com'è, aggiungere `brand` (logo, dominio, colori) se mancava.
 2. Spostare scene, stili e logo da `compose.html` a `scenes.js`; accesso e azioni a `hooks.mjs`.
 3. `promo check`: dice quali clip, scene e segni non tornano.
-4. Le riprese esistenti in `out/shots/` restano valide (stesso formato): `promo render --still` su alcuni momenti e
-   confronto con i provini del vecchio finale, prima di rifilmare.
+4. Le riprese esistenti in `out/shots/` restano valide (stesso formato): `promo render --still t1,t2,...` su alcuni
+   momenti (i fermi vanno in `out/still-<t>.png`: attenti a non sovrascrivere fermi vecchi che servono) e confronto con
+   gli stessi istanti del vecchio finale (`ffmpeg -ss t -i final/... -frames:v 1`), prima di rifilmare.
 5. **Cache della voce**: la vecchia catena calcolava l'hash delle frasi senza `instructions` e `url`
    (`[provider, model, voice, language, settings, text]`); il motore li include. Prima di `promo voice` copiare ogni
    `out/voice/<vecchio>.wav` sul nome nuovo (`[provider, model, voice, language, settings, instructions, url, text]`,

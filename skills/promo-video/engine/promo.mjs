@@ -9,10 +9,11 @@
 //   promo music [board] [--only N]      candidates from ElevenLabs Music (paid: ask first)
 //   promo render [board] [--scale 0.5] [--still s] [--from s] [--to s] [--jobs n] [--cpu] [--out f] [--final]
 //   promo sheet <video.mp4> [--every 3] [--cols 6]
+//   promo web <video.mp4> [--out f.mp4] [--size 1080]   the web version: one 1080p H.264 MP4, <name>-web.mp4
 //
 // Every command reads the storyboard (default ./storyboard.json) and works in its folder.
 const [cmd, ...rest] = process.argv.slice(2);
-const COMMANDS = ['init', 'check', 'still', 'capture', 'voice', 'music', 'render', 'sheet'];
+const COMMANDS = ['init', 'check', 'still', 'capture', 'voice', 'music', 'render', 'sheet', 'web'];
 if (!cmd || !COMMANDS.includes(cmd)) {
   console.log('usage: promo <' + COMMANDS.join('|') + '> [args]   (see the header of promo.mjs)');
   process.exit(cmd ? 1 : 0);

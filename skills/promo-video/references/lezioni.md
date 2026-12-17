@@ -70,15 +70,11 @@ colorme (colorami). Ogni progetto tiene le sue note specifiche nel README di `pr
 
 ## Pubblicazione
 
-- I master in `final/` (1440p, 30-45 Mbit/s) sono troppo pesanti per il web. Codifica per il web e poster:
-
-```sh
-enc() { ffmpeg -i "$1" -vf "scale=$3:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 22 -maxrate 8M -bufsize 16M \
-  -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "$2"; }
-enc final/promo-<data>.mp4 nome.mp4 1920:1080
-enc final/promo-verticale-<data>.mp4 nome-verticale.mp4 1080:1920
-ffmpeg -ss 3 -i nome.mp4 -frames:v 1 -q:v 3 nome.jpg
-```
-
+- I master in `final/` (1440p, 30-45 Mbit/s) sono troppo pesanti per il web. `render --final` scrive anche la versione
+  web, e `promo web <master.mp4>` la rifà da un master già pronto: un solo MP4 H.264 (High 4.1, yuv420p, AAC,
+  faststart) col lato corto a 1080 (1920x1080 orizzontale, 1080x1920 verticale), al più 8 Mbit/s. H.264 e non WebM:
+  si vede su ogni telefono, iPhone compreso, e parte mentre scarica. Un orizzontale a 1080p si guarda bene su un
+  telefono girato in orizzontale, se i testi delle scene non scendono sotto i 20 px del palco 1920.
+- Poster: `ffmpeg -ss 3 -i nome-web.mp4 -frames:v 1 -q:v 3 nome.jpg`.
 - Una pagina che mostra il verticale sugli schermi in verticale e l'orizzontale altrove, con i tag Open Graph assoluti
   (smalleye: `promo/web/index.html`).
